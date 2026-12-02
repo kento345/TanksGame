@@ -54,7 +54,7 @@ public class GameManager : MonoBehaviour
             i++;
         }
 
-        _ActivePlayers = new Dictionary<GameObject,int>(JoinDataHolder.Instance.GetPlayerData);
+        _activePlayers = new Dictionary<GameObject,int>(JoinDataHolder.Instance.GetPlayerData);
         Time.timeScale = 1.0f;
     }
 
@@ -62,7 +62,7 @@ public class GameManager : MonoBehaviour
     {
         List<GameObject> deadPlayers = new();
         Debug.Log(Time.timeScale);
-        foreach (KeyValuePair<GameObject,int> p in _ActivePlayers)
+        foreach (KeyValuePair<GameObject,int> p in _activePlayers)
         {
             HitController life = p.Key.GetComponent<HitController>();
 
@@ -74,12 +74,12 @@ public class GameManager : MonoBehaviour
 
         foreach (GameObject player in deadPlayers)
         {
-            _ActivePlayers.Remove(player);
+            _activePlayers.Remove(player);
         }
 
-        if (_ActivePlayers.Count == 1)
+        if (_activePlayers.Count == 1)
         {
-            foreach (KeyValuePair<GameObject,int> p in _ActivePlayers)
+            foreach (KeyValuePair<GameObject,int> p in _activePlayers)
             {
                 _resultText.text = $"Win: {p.Key.name.Replace("(Clone)", "")}{p.Value}";
                 _resultPanel.SetActive(true);

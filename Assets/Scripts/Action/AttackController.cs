@@ -86,7 +86,7 @@ public class AttackController : MonoBehaviour
     {
         _stateManager.SetAttackState(AttackState.Cooldown);
         _stateManager.SetBotState(BotState.Cooldown);
-        yield return new WaitForSeconds(_cooldown);
+        yield return new WaitForSeconds(COOLDOWN);
         _stateManager.SetAttackState(AttackState.None);
         _stateManager.SetBotState(BotState.None);
     }
@@ -94,7 +94,7 @@ public class AttackController : MonoBehaviour
     IEnumerator RigidCount()
     {
         _stateManager.SetState(State.Rigid);
-        yield return new WaitForSeconds(_recoveryTime);
+        yield return new WaitForSeconds(RECOVERY_TIME);
         _stateManager.SetState(State.None);
     }
 }
