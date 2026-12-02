@@ -75,10 +75,7 @@ public class JoinController : MonoBehaviour
         {
             foreach (KeyValuePair<InputDevice,int> p in _playerMap)
             {
-                InputDevice device = p.Key;
-                int playerID = p.Value;
-
-                texts[playerID].text = $"Player {playerID + 1}\nJoined";
+                texts[p.Value].text = $"Player {p.Value + 1}\nJoined";
             }
         }
     }
@@ -114,6 +111,6 @@ public class JoinController : MonoBehaviour
             }
         }
 
-        SceneManager.LoadScene("MainGame");
+        SceneManager.LoadScene("MainGameScene");
     }
 }

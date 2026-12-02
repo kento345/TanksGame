@@ -6,8 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/DevelopScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/JoinScene.unity
+    guid: fdcf48e1e37501c478265bef4da81b66
+  - enabled: 1
+    path: Assets/Scenes/MainGameScene.unity
+    guid: ebf654e69501b8545afc108ff89a85b0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
