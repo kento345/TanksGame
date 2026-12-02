@@ -11,19 +11,17 @@ public enum Reflection
 
 public class BulletController : MonoBehaviour
 {
-    [SerializeField] private ParticleSystem _exprosionPrefab;
-
-    private const float speed = 5f;
-
+    [SerializeField] private ParticleSystem EXPLOSION_PREFAB = null;
+    private const float SPEED = 5f;
     private Reflection _reflection = Reflection.None;
     
     //public GameObject _Owner { get; private set; }
 
-    [SerializeField] private LayerMask _hitLayer;
-    [SerializeField] private LayerMask _playerHitLayer;
+    [SerializeField] private LayerMask _hitLayer = default;
+    [SerializeField] private LayerMask _playerHitLayer = default;
 
-    Rigidbody _rb;
-    AtackController _attack;
+    Rigidbody _rb = null;
+    AttackController _attackController = null;
 
     private void Awake()
     {
@@ -34,14 +32,14 @@ public class BulletController : MonoBehaviour
     {
         if(_reflection == Reflection.None) { return; }
 
-        var move = transform.forward * speed * Time.fixedDeltaTime;
+        Vector3 move = transform.forward * SPEED * Time.fixedDeltaTime;
         _rb.MovePosition(transform.position + move);
     }
 
-    public void Shot(Vector3 startPos, AtackMode state)
+    public void Shot(Vector3 startPos, AttackMode state)
     {
         transform.position = startPos;
-        if(state == AtackMode.Bounth)
+        if(state == AttackMode.Bounce)
         {
             _reflection = Reflection.One;
         }
@@ -51,7 +49,7 @@ public class BulletController : MonoBehaviour
         }
     }
 
-    void Bouns(Vector3 normal)
+    void Bounce(Vector3 normal)
     {
         Vector3 reflectedDirection = Vector3.Reflect(transform.forward, normal).normalized;
 
@@ -67,9 +65,9 @@ public class BulletController : MonoBehaviour
     /// </summary>
     /// <param name="controller"></param>
     /// <param name="a"></param>
-    public void SetAttackController(AtackController controller ,float a)
+    public void SetAttackController(AttackController controller ,float a)
     {
-        _attack = controller;
+        _attackController = controller;
     }
 
 /*    /// <summary>
@@ -87,20 +85,20 @@ public class BulletController : MonoBehaviour
         {
             if(_reflection == Reflection.One)
             {
-                Bouns(collision.contacts[0].normal);
+                Bounce(collision.contacts[0].normal);
                 _reflection = Reflection.Zero;
                 return;
             }
-            _attack.BulletDestory();
-            var obj = Instantiate(_exprosionPrefab, transform.position, Quaternion.identity);
-            obj.Play();
+            _attackController.BulletDestory();
+            ParticleSystem effect = Instantiate(EXPLOSION_PREFAB, transform.position, Quaternion.identity);
+            effect.Play();
             Destroy(this.gameObject);
         }
 
         if (((1 << collision.gameObject.layer) & _playerHitLayer) != 0)
         {
-            _attack.BulletDestory();
-            var obj = Instantiate(_exprosionPrefab, transform.position, Quaternion.identity);
+            _attackController.BulletDestory();
+            ParticleSystem obj = Instantiate(EXPLOSION_PREFAB, transform.position, Quaternion.identity);
             obj.Play();
             Destroy(this.gameObject);
         }

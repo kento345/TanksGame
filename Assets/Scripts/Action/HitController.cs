@@ -24,7 +24,7 @@ public class HitController : MonoBehaviour
     {
         if (((1 << collision.gameObject.layer) & _bulletLayer) != 0)
         {
-            var b = collision.gameObject.GetComponent<BulletController>();
+            BulletController b = collision.gameObject.GetComponent<BulletController>();
             // BulletControllerがないなら無視
             if (b == null)
                 return;

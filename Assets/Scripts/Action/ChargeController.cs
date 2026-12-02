@@ -4,16 +4,15 @@ using UnityEngine.UI;
 public class ChargeController : MonoBehaviour
 {
     [SerializeField] private float _maxChargeTime = 1.5f;
-    [SerializeField] private Image _gaugeImage;
-    private float meterSpeed = 1.0f;
-    private Coroutine meter;
-
-    private AtackController _ac;
-    private StateManager _stateManager;
+    [SerializeField] private Image _gaugeImage = null;
+    private const float METER_SPEED = 1.0f;
+    private Coroutine _meter = null;
+    private AttackController _attackController = null;
+    private StateManager _stateManager = null;
 
     private void Awake()
     {
-        _ac = GetComponent<AtackController>();
+        _attackController = GetComponent<AttackController>();
         _stateManager = GetComponent<StateManager>();
         //初期化
         _gaugeImage.fillAmount = 0;
@@ -31,7 +30,5 @@ public class ChargeController : MonoBehaviour
         {
             _gaugeImage.fillAmount = 0;
         }
-
-        //_ac.SetCharge(_gaugeImage.fillAmount);
     }
 }

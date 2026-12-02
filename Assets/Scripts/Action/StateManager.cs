@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public enum MoveState
 {
-    Idel, //停止状態
+    Idle, //停止状態
     Walk, //移動状態
 }
 /// <summary>
@@ -17,16 +17,16 @@ public enum AttackState
 {
     None,    //なし
     Aim,  //チャージ中
-    Atatck,  //攻撃中
+    Attack,  //攻撃中
     Cooldown //クールダウン中
 }
 /// <summary>
 /// 攻撃力
 /// </summary>
-public enum AtackMode
+public enum AttackMode
 {
-    Nomal,   //弱攻撃
-    Bounth, //強攻撃
+    Normal,   //弱攻撃
+    Bounce, //強攻撃
 }
 /// <summary>
 /// 状態ステート
@@ -49,10 +49,9 @@ public enum BotState
 
 public class StateManager : MonoBehaviour
 {
-
-    public MoveState _moveState {  get; private set; } = MoveState.Idel;
+    public MoveState _moveState {  get; private set; } = MoveState.Idle;
     public AttackState _attackState { get; private set; } = AttackState.None;
-    public AtackMode _attackPower { get;private set; }   = AtackMode.Nomal;
+    public AttackMode _attackPower { get;private set; }   = AttackMode.Normal;
     public State _state { get; private set; } = State.None;
 
     public BotState _botState { get; private set; } = BotState.None;
@@ -62,14 +61,14 @@ public class StateManager : MonoBehaviour
     /// </summary>
     public void UpdateMoveState(Vector2 inputVer)
     {
-        _moveState = inputVer.sqrMagnitude > 0.01 ? MoveState.Walk:MoveState.Idel;
+        _moveState = inputVer.sqrMagnitude > 0.01 ? MoveState.Walk:MoveState.Idle;
     }
 
     public void SetAttackState(AttackState state)
     {
         _attackState = state;
     }
-    public void SetAttackMode(AtackMode power)
+    public void SetAttackMode(AttackMode power)
     {
         _attackPower = power;
     }

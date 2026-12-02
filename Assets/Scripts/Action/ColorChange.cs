@@ -6,10 +6,10 @@ public class ColorChange : MonoBehaviour
 {
     private List<Material> _tankColors = new();
 
-    PlayerInputController _inputCon; 
-    BotController _botCon;
+    PlayerInputController _inputCon = null; 
+    BotController _botCon = null;
 
-    Image _image;
+    Image _image = null;
 
     private void OnEnable()
     {
@@ -44,12 +44,12 @@ public class ColorChange : MonoBehaviour
         _image = GetComponent<Image>();
         if(JoinDataHolder.Instance != null)
         {
-            var id = JoinDataHolder.Instance.GetPlayerData[transform.root.gameObject];
+            int id = JoinDataHolder.Instance.GetPlayerData[transform.root.gameObject];
             if (renderers != null)
             {
-                foreach (var renderer in renderers)
+                foreach (Renderer renderer in renderers)
                 {
-                    foreach (var material in renderer.materials)
+                    foreach (Material material in renderer.materials)
                     {
                         if (material.name.Contains("TankColor"))
                         {
@@ -101,7 +101,7 @@ public class ColorChange : MonoBehaviour
 
     void SetColor(Color color)
     {
-        foreach (var material in _tankColors)
+        foreach (Material material in _tankColors)
         {
             material.color = color;
         }

@@ -10,14 +10,14 @@ public class PlayerInputController : MonoBehaviour
 
     //-----Script-----
     private StateManager _state;
-    private MoveControlleer _move;
-    private AtackController _atack;
+    private MoveController _move;
+    private AttackController _attack;
 
     private void Awake()
     {
         _state = GetComponent<StateManager>();
-        _move = GetComponent<MoveControlleer>();
-        _atack = GetComponent<AtackController>();
+        _move = GetComponent<MoveController>();
+        _attack = GetComponent<AttackController>();
     }
 
 
@@ -42,11 +42,11 @@ public class PlayerInputController : MonoBehaviour
     {
         if (context.performed)
         {
-            _atack.Attack(AttackState.Aim, AtackMode.Nomal);
+            _attack.Attack(AttackState.Aim, AttackMode.Normal);
         }
         if (context.canceled)
         {
-            _atack.Attack(AttackState.Atatck, AtackMode.Nomal);
+            _attack.Attack(AttackState.Attack, AttackMode.Normal);
         }
     }
 
@@ -54,11 +54,11 @@ public class PlayerInputController : MonoBehaviour
     {
         if (context.performed)
         {
-            _atack.Attack(AttackState.Aim, AtackMode.Bounth);
+            _attack.Attack(AttackState.Aim, AttackMode.Bounce);
         }
         if (context.canceled)
         {
-            _atack.Attack(AttackState.Atatck, AtackMode.Bounth);
+            _attack.Attack(AttackState.Attack, AttackMode.Bounce);
         }
     }
 
@@ -68,8 +68,8 @@ public class PlayerInputController : MonoBehaviour
     /// <param name="x"></param>
     public void OnMoveStop(bool x)
     {
-        if (_move == null || _atack == null) { return; }
+        if (_move == null || _attack == null) { return; }
         _move.enabled = x;
-        _atack.enabled = x;
+        _attack.enabled = x;
     }
 }

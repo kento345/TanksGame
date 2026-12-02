@@ -4,22 +4,22 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.PlayerLoop;
 
-public class AtackController : MonoBehaviour
+public class AttackController : MonoBehaviour
 {
     [Header("攻撃設定")]
-    [SerializeField] private GameObject _bullet;//弾Prefab
-    private float _cooldown = 1.0f;          //攻撃クールダウン
+    [SerializeField] private GameObject _bullet = null;//弾Prefab
+    private const float COOLDOWN = 1.0f;          //攻撃クールダウン
   
-    private GameObject _curentBullet;
+    private GameObject _currentBullet = null;
 
     //-----硬直---------
-    private float _recoveryTime = 0.5f;//硬直時間
+    private const float RECOVERY_TIME = 0.5f;//硬直時間
 
-    private AtackMode _curentPower = default;   //現在の攻撃
+    private AttackMode _curentPower = AttackMode.Normal;   //現在の攻撃
 
 
-    Rigidbody _rb;
-    StateManager _stateManager;
+    Rigidbody _rb = null;
+    StateManager _stateManager = null;
 
     private void Awake()
     {
@@ -34,7 +34,7 @@ public class AtackController : MonoBehaviour
     /// チャージ,攻撃処理
     /// </summary>
     /// <param name="x"></param>
-    public void Attack(AttackState state, AtackMode mode)
+    public void Attack(AttackState state, AttackMode mode)
     {
         if (!enabled) {return; }
     　　//Aim
@@ -44,7 +44,7 @@ public class AtackController : MonoBehaviour
             _stateManager.SetAttackState(state); 
         }
         //攻撃開始
-        if (state == AttackState.Atatck && _curentBullet == null)
+        if (state == AttackState.Attack && _currentBullet == null)
         {
             if (_stateManager._attackState == AttackState.Cooldown) { return; }
 
@@ -56,16 +56,16 @@ public class AtackController : MonoBehaviour
                 //attackPowerステートがStrongならstrongPower,それ以外ならweakPower
                 _curentPower = _stateManager._attackPower;
 
-                var y = transform.eulerAngles.y;
-                var spawnPosition = transform.position + transform.forward;
+                float y = transform.eulerAngles.y;
+                Vector3 spawnPosition = transform.position + transform.forward;
                 spawnPosition.y = 0.5f;
-                _curentBullet = Instantiate(_bullet, spawnPosition, Quaternion.Euler(0, y, 0));
+                _currentBullet = Instantiate(_bullet, spawnPosition, Quaternion.Euler(0, y, 0));
                 StartCoroutine(RigidCount());
-                var p = _curentBullet.GetComponent<BulletController>();
+                BulletController p = _currentBullet.GetComponent<BulletController>();
                 if(p != null)
                 {
                     p.SetAttackController(this,y);
-                    p.Shot(_curentBullet.transform.position, _curentPower);
+                    p.Shot(_currentBullet.transform.position, _curentPower);
                     //p.SetOwner(gameObject);
                 }
             }
@@ -74,7 +74,7 @@ public class AtackController : MonoBehaviour
 
     public void BulletDestory()
     {
-        _curentBullet = null;
+        _currentBullet = null;
         StartCoroutine(CooldownCount());
     }
 
@@ -98,5 +98,3 @@ public class AtackController : MonoBehaviour
         _stateManager.SetState(State.None);
     }
 }
-
-

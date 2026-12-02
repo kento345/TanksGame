@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class EfectDestory : MonoBehaviour
+public class EffectDestroy : MonoBehaviour
 {
     float _time = 0f;
 

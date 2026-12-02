@@ -1,16 +1,16 @@
 ﻿using UnityEngine;
 
-public class MoveControlleer : MonoBehaviour
+public class MoveController : MonoBehaviour
 {
     [Header("移動,回転設定")]
     [SerializeField] private float _speed = 5f;//移動速度
 
     [SerializeField] private float _rotaSpeed = 10.0f;//回転速度
 
-    Vector2 _inputVer;  //移動入力
-    Rigidbody _rb;
+    Vector2 _inputVer = Vector2.zero;  //移動入力
+    Rigidbody _rb = null;
 
-    private StateManager _stateManager;
+    private StateManager _stateManager = null;
 
     private void Awake()
     {
@@ -41,8 +41,8 @@ public class MoveControlleer : MonoBehaviour
             _rb.MovePosition(_rb.position + move);
         }
         //回転処理
-        var rota = _inputVer.x * _rotaSpeed * Time.fixedDeltaTime;
-        var Rot = Quaternion.Euler(0,rota,0);
+        float rota = _inputVer.x * _rotaSpeed * Time.fixedDeltaTime;
+        Quaternion Rot = Quaternion.Euler(0,rota,0);
         _rb.MoveRotation(_rb.rotation * Rot);
         _stateManager.UpdateMoveState(_inputVer);
     }

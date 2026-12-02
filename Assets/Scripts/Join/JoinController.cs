@@ -44,7 +44,7 @@ public class JoinController : MonoBehaviour
     /// <param name="context"></param>
     void OnJoin(InputAction.CallbackContext context)
     {
-        var device = context.control.device;
+        InputDevice device = context.control.device;
         //既に参加済み,4人以上参加してたらreturn
         if (_playerMap.ContainsKey(device) || _playerMap.Count >= _maxPlayer) { return; }
 
@@ -63,20 +63,20 @@ public class JoinController : MonoBehaviour
         TextMeshProUGUI[] texts = {_p1text,_p2text, _p3text, _p4text};
         if (!a)
         {
-            foreach (var p in _playerMap)
+            foreach (KeyValuePair<InputDevice,int> p in _playerMap)
             {
-                var device = p.Key;
-                var playerID = p.Value;
+                InputDevice device = p.Key;
+                int playerID = p.Value;
 
                 texts[playerID].text = $"Push A To Join";
             }
         }
         if (a)
         {
-            foreach (var p in _playerMap)
+            foreach (KeyValuePair<InputDevice,int> p in _playerMap)
             {
-                var device = p.Key;
-                var playerID = p.Value;
+                InputDevice device = p.Key;
+                int playerID = p.Value;
 
                 texts[playerID].text = $"Player {playerID + 1}\nJoined";
             }
@@ -86,14 +86,14 @@ public class JoinController : MonoBehaviour
     void CreatePlayer(InputDevice device,int id)
     {
         if(device == null) { return; }
-        var obj = PlayerInput.Instantiate(
+        PlayerInput obj = PlayerInput.Instantiate(
             prefab: _playerPrefab,
             playerIndex: id,
             pairWithDevice: device);
 
         obj.transform.position = _pos[id].transform.position;
         obj.transform.rotation = _pos[id].transform.rotation;
-        var input = obj.GetComponent<PlayerInputController>();
+        PlayerInputController input = obj.GetComponent<PlayerInputController>();
         if(input != null) { input.OnMoveStop(false); }
 
         JoinDataHolder.Instance.SetPlayerData(obj.gameObject,id + 1);
@@ -106,9 +106,9 @@ public class JoinController : MonoBehaviour
         _startAction.Disable();
         _joinAction.Disable();
 
-        foreach(var p in JoinDataHolder.Instance.GetPlayerData.Keys)
+        foreach(GameObject p in JoinDataHolder.Instance.GetPlayerData.Keys)
         {
-            foreach (var child in p.GetComponentsInChildren<Transform>())
+            foreach (Transform child in p.GetComponentsInChildren<Transform>())
             {
                 child.gameObject.SetActive(false);
             }
