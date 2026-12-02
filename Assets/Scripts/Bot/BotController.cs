@@ -1,139 +1,91 @@
-﻿using UnityEngine;
+﻿using Mono.Cecil.Cil;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 public class BotController : MonoBehaviour
 {
     [Header("移動,回転設定")]
-    Vector2 inputVer;           //入力方向
-    float curentNearDistance;   //現在の近い距離
+    Vector2 _inputVer;           //入力方向
+    float _currentNearDistance;   //現在の近い距離
     
-    GameObject nearPlayer;      //近くのPlayer  
-    GameObject previousPlayer;  //前回のPlayer
+    GameObject _nearPlayer;      //近くのPlayer  
+    GameObject _previousPlayer;  //前回のPlayer
 
-    float rota = 0;
-    float angle = 0;
-    bool isRota = false;
-
-    public Vector2 InputVer => inputVer;  //入力値を参照
+    public Vector2 InputVer => _inputVer;  //入力値を参照
 
     [Header("攻撃設定")]
-    private bool wasAttack = false;
-    private Vector3 moveTarget;
-    private bool hasMove = false;
+    [SerializeField] private float _bulletSpeed = 5f;
+    private Vector3 _moveTarget;
+    private bool _hasMove = false;
 
     [Header("判定")]
-    [SerializeField] private LayerMask objectLayer;
-    [SerializeField] private LayerMask playerLayer;
-    private float direction = 1.5f;
-    Ray ray;
-    RaycastHit hit;
-
+    [SerializeField] private LayerMask _objectLayer;
+    [SerializeField] private LayerMask _playerLayer;
+    private float _direction = 1.5f; //Rayの距離
+    Ray _ray; //Ray
+    RaycastHit _hit; //RayHit情報
 
     //-----Component-----
 
 
     //-----Script-----
-    private StateManager state;
-    private AtackController atack;
-    private SensorController sensor;
-    MoveControlleer move;
-
+    MoveController _move;            //移動Script
+    private AttackController _atack;   //攻撃Script
+    private StateManager _state;      //ステートScript
+    private SensorController _sensor; //センサーScript
 
     void Start()
     {
-        state = GetComponent<StateManager>();
-        atack = GetComponent<AtackController>();
-        move  = GetComponent<MoveControlleer>();
-        sensor = GetComponentInChildren<SensorController>();
+        _move  = GetComponent<MoveController>();
+        _atack = GetComponent<AttackController>();
+        _state = GetComponent<StateManager>();
+        _sensor = GetComponentInChildren<SensorController>();
     }
 
     // Update is called once per frame
     void Update()
     {
-       
-        if (state.attackState == AttackState.Atatck) { return; }
-        if (wasAttack)
+        /*
+         *-----BOTの行動パターン-----
+         * 行動攻撃処理に移行できるのか
+         * 　|-攻撃中return
+         * 一番近くのPlayerを探査,登録
+         *   |
+         * ターゲット追跡
+         *   |-ターゲットとの距離が指定以上中は追跡
+         * チャージに移行
+         *   |-距離が指定以上はチャージ
+         * 移動停止,ターゲット方向に回転
+         *   |-センサーに触れるまで回転
+         * センサーがターゲットに触れたら攻撃
+         *   |-
+         *   
+         */
+        switch(_state._botState)
         {
-            if (!hasMove)
-            {
-                moveTarget = new Vector3(Random.Range(-8, 8), 0.5f, Random.Range(-8, 8));
-                hasMove = true;
-            }
-            Chase(moveTarget);
-            var dist = Vector3.Distance(transform.position, moveTarget);
-            if (dist < 2f)
-            {
-                wasAttack = false;
-                hasMove = false;
-                nearPlayer = null;
-                return;
-            }
-        }
-        if (CheckObj() && !isRota)
-        {
-            Debug.Log("近いPlayer");
-            isRota = true;
-            //0->-1,1->1になる
-            rota = Random.Range(0, 2) == 0 ? -1 : 1;
-            angle = 0f;
-        }
-        if (isRota)
-        {
-            OnMove(new Vector2(rota, 0));
-            angle += move.GetRotaSpeed * Time.deltaTime;
-
-            if(angle >= 90)
-            {
-                isRota = false;
-                rota = 0f;
+            case BotState.None:
+                //移動停止
                 OnMove(Vector2.zero);
-            }
-            return;
-        }
-        //敵を探す
-        if (nearPlayer == null)
-        {
-            NearPlayer();
-            return;
-        }
-        //ターゲットがいる
-        else
-        {
-            Chase(nearPlayer.transform.position);
-
-            var dist = Vector3.Distance(transform.position, nearPlayer.transform.position);
-            if (dist < 7f)
-            {
-                atack.Attack(AttackState.Charge);
-                var dir = nearPlayer.transform.position - transform.position;
-                dir.y = 0;
-                var localDir = transform.InverseTransformDirection(dir.normalized);
-                if (sensor.IsHit)
+                if(_inputVer == Vector2.zero)
                 {
-                    atack.Attack(AttackState.Atatck);
-                    previousPlayer = nearPlayer;
-                    nearPlayer = null;
-                    wasAttack = true;
-                    return;
+                    _state.SetBotState(BotState.Search);
                 }
-                if (dist < 4f)
-                {
-                    // 相手の方向を向く
-                    OnMove(new Vector2(localDir.x, 0));
-
-                    // 相手の方向誤差0.1以内なら攻撃
-                    if (Mathf.Abs(localDir.x) < 0.1f)
-                    {
-                        atack.Attack(AttackState.Atatck);
-                        
-                        previousPlayer = nearPlayer;
-                        nearPlayer = null;
-                        wasAttack = true;
-                    }
-                }
-            }
-        }
-
-       
+                break;
+            case BotState.Search:
+                SearchPlayer();
+                break;
+            case BotState.Chase:
+                Chase(_nearPlayer.transform.position);
+                break;
+            case BotState.Attack:
+                Attack(_nearPlayer);
+                break;
+            case BotState.Cooldown:
+                break;
+            case BotState.Dead:
+                break;
+        }  
     }
 
     /// <summary>
@@ -142,12 +94,12 @@ public class BotController : MonoBehaviour
     /// <returns></returns>
     bool CheckObj()
     {
-        var origin = transform.position + new Vector3(0, 0.5f, 0);
-        var dir = transform.forward;
-        ray = new Ray(origin, dir);
-        Debug.DrawRay(origin, dir * direction, Color.red);
+        Vector3 origin = transform.position + new Vector3(0, 0.5f, 0);
+        Vector3 dir = transform.forward;
+        _ray = new Ray(origin, dir);
+        Debug.DrawRay(origin, dir * _direction, Color.red);
 
-        return Physics.Raycast(ray, out hit, direction, objectLayer);
+        return Physics.Raycast(_ray, out _hit, _direction, _objectLayer);
     }
 
     /// <summary>
@@ -156,33 +108,46 @@ public class BotController : MonoBehaviour
     /// <remarks>自身および previousPlayer を除外し、GameManager.Instance.playerList の各プレイヤーとの距離を Vector3.Distance
     /// で比較する。最短距離が見つかれば nearPlayer に割り当て、curentNearDistance を更新する。処理開始時に curentNearDistance は Mathf.Infinity
     /// で初期化される。</remarks>
-    void NearPlayer()
+    void SearchPlayer()
     {
-        //if(GameManager.Instance.playerList == null)return;
         //初期化
-        curentNearDistance = Mathf.Infinity;
-        nearPlayer = null;
+        _currentNearDistance = Mathf.Infinity;
+        _nearPlayer = null;
+        Vector3 myPos = transform.position;
 
         //PlayerListの中で一番近いPlayerを検索,取得
-        //foreach (var p in JoinDataHolder.instance.GetPlayerData.Keys)
-        foreach (var p in Manager.Instance.TargetList)
+        //foreach (GameObject p in JoinDataHolder.instance.GetPlayerData.Keys)
+        foreach (GameObject p in Manager.Instance.TargetList)
         {
-            //自身は除外
-            if (p == gameObject || p == null) continue;
-            // 死亡しているなら除外
-            var life = p.GetComponent<HitController>();
+            //除外処理(自身,null,前回のターゲット,死亡者)
+            if (p == gameObject || p == null || p == _previousPlayer) continue;
+            HitController life = p.GetComponent<HitController>();
             if(life != null)
             {
+                // 死亡しているなら除外
                 if (!life.IsAlive) continue;
             }
 
             //2点間の距離計算
-            var dist = Vector3.Distance(transform.position, p.transform.position);
-            if (dist < curentNearDistance)
+            Vector3 dist = p.transform.position - myPos;
+            //大小判別二乗の距離が出る
+            float sqrDist = dist.sqrMagnitude;
+
+            //_currentNearDistanceより小さい場合登録
+            if (sqrDist < _currentNearDistance)
             {
-                curentNearDistance = dist;
-                nearPlayer = p;
+                _currentNearDistance = sqrDist;
+                _nearPlayer = p;
             }
+        }
+        if(_nearPlayer != null)
+        {
+            _state.SetBotState(BotState.Chase);
+        }
+        else
+        {
+            _state.SetBotState(BotState.None);
+            return;
         }
     }
 
@@ -190,12 +155,121 @@ public class BotController : MonoBehaviour
     /// 追跡処理
     /// </summary>
     void Chase(Vector3 targetPosition)
+    {        //相手までの角度計算
+        float angle = Vector3.SignedAngle(transform.forward,
+                          Direction(targetPosition),
+                          Vector3.up);
+
+        if (Mathf.Abs(angle) > 5f)
+        {
+            //回転
+            OnMove(new Vector2(Mathf.Sign(angle), 0f));
+        }
+        else
+        {
+            //正面移動
+            OnMove(new Vector2(0, 1));
+            if (Distance(targetPosition) <= 5f)
+            {
+                OnMove(Vector2.zero);
+                _state.SetBotState(BotState.Attack);
+                return;
+            }
+        }
+    }
+
+    void Attack(GameObject target)
     {
-        var dir = targetPosition - transform.position;
-        dir.y = 0f;
-        var localDir = transform.InverseTransformDirection(dir.normalized);
-        inputVer = new Vector2 (localDir.x, localDir.z);
-        OnMove(inputVer);
+        float dist = Distance(target.transform.position);
+        if(dist >= 5f)
+        {
+            OnMove(Vector2.zero);
+            _state.SetBotState(BotState.Chase);
+            return;
+        }
+
+        Vector3 targetPos = PredictPosition(target);
+
+        TargetRotate(targetPos);
+
+
+    }
+
+    /// <summary>
+    /// 相手の予測位置(予測位置 = 現在位置 + 速度 * 時間)
+    /// </summary>
+    /// <param name="target"></param>
+    /// <returns></returns>
+    Vector3 PredictPosition(GameObject target)
+    {
+        //現在位置
+        Vector3 targetPos = target.transform.position;
+        Rigidbody rb = target.GetComponent<Rigidbody>();
+        if(rb == null) { return targetPos; }
+
+        float dist = Distance(targetPos);
+        
+        //到達時間 = 距離 ÷ 弾速
+        float flightTime = dist / _bulletSpeed;
+
+        Vector3 predictedPos = targetPos + rb.linearVelocity * flightTime;
+        predictedPos.y = transform.position.y;
+
+        return predictedPos;
+    }
+
+
+    /// <summary>
+    /// 回転処理
+    /// </summary>
+    /// <param name="targetPos"></param>
+    void TargetRotate(Vector3 targetPos)
+    {
+        Vector3 targetDir = Direction(targetPos);
+        if(targetPos.sqrMagnitude < 0.01f)
+        {
+            OnMove(Vector2.zero);
+            return;
+        }
+        float angle = Vector3.SignedAngle(transform.forward,
+                                  targetDir,
+                                  Vector3.up);
+
+        if (Mathf.Abs(angle) > 5f)
+        {
+            //回転(-1->左, 1->右)
+            OnMove(new Vector2(Mathf.Sign(angle), 0f));
+            return;
+        }
+        else
+        {
+            OnMove(Vector2.zero);
+        }
+    }
+
+    /// <summary>
+    /// 二点間の距離
+    /// </summary>
+    /// <param name="targetPosition"></param>
+    /// <returns></returns>
+    float Distance(Vector3 targetPosition)
+    {
+        Vector3 dist = targetPosition - transform.position;
+        dist.y = 0f;
+        return dist.magnitude;
+    }
+
+    /// <summary>
+    /// ターゲット方向(正規化)
+    /// </summary>
+    /// <param name="targetPosition"></param>
+    /// <returns></returns>
+    Vector3 Direction(Vector3 targetPosition)
+    {
+        Vector3 dir = targetPosition - transform.position;
+        dir.y = 0;
+        dir.Normalize();
+        return dir; 
     }
 
     /// <summary>
@@ -204,8 +278,8 @@ public class BotController : MonoBehaviour
     /// <param name="context"></param>
     void OnMove(Vector2 context)
     {
-        move.SetMoveInput(context);
-        inputVer = context;
+        _move.SetMoveInput(context);
+        _inputVer = context;
     }
 
     /// <summary>
@@ -214,17 +288,8 @@ public class BotController : MonoBehaviour
     /// <param name="x"></param>
     public void OnMoveStop(bool x)
     {
-        if (move == null || atack == null) { return; }
-        move.enabled = x;
-        atack.enabled = x;
+        if (_move == null || _atack == null) { return; }
+        _move.enabled = x;
+        _atack.enabled = x;
     }
-
-    /*
-     *-----BOTの行動パターン-----
-     * 1:近くの敵を探索
-     * 2:ターゲットの方向に移動
-     * 3:距離によって攻撃開始
-     * 4:Objectに当たりそうなら回避行動
-     * 5:
-     */
 }

@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public enum MoveState
 {
-    Idel, //停止状態
+    Idle, //停止状態
     Walk, //移動状態
 }
 /// <summary>
@@ -16,18 +16,17 @@ public enum MoveState
 public enum AttackState
 {
     None,    //なし
-    Charge,  //チャージ中
-    Atatck,  //攻撃中
+    Aim,  //チャージ中
+    Attack,  //攻撃中
     Cooldown //クールダウン中
 }
 /// <summary>
 /// 攻撃力
 /// </summary>
-public enum AtackPower
+public enum AttackMode
 {
-    None,   //なし
-    Weak,   //弱攻撃
-    Strong, //強攻撃
+    Normal,   //弱攻撃
+    Bounce, //強攻撃
 }
 /// <summary>
 /// 状態ステート
@@ -35,37 +34,51 @@ public enum AtackPower
 public enum State
 {
     None,      //なし
-    KnockBack, //ノックバック中
-    Hit,       //攻撃ヒット中
     Rigid      //硬直中
+}
+
+public enum BotState
+{
+    None,
+    Search,
+    Chase,
+    Attack,
+    Cooldown,
+    Dead,
 }
 
 public class StateManager : MonoBehaviour
 {
+    public MoveState _moveState {  get; private set; } = MoveState.Idle;
+    public AttackState _attackState { get; private set; } = AttackState.None;
+    public AttackMode _attackPower { get;private set; }   = AttackMode.Normal;
+    public State _state { get; private set; } = State.None;
 
-    public MoveState moveState {  get; private set; } = MoveState.Idel;
-    public AttackState attackState { get; private set; } = AttackState.None;
-    public AtackPower attackPower { get;private set; }   = AtackPower.None;
-    public State state { get; private set; } = State.None;
+    public BotState _botState { get; private set; } = BotState.None;
 
     /// <summary>
     /// ステート更新
     /// </summary>
     public void UpdateMoveState(Vector2 inputVer)
     {
-        moveState = inputVer.sqrMagnitude > 0.01 ? MoveState.Walk:MoveState.Idel;
+        _moveState = inputVer.sqrMagnitude > 0.01 ? MoveState.Walk:MoveState.Idle;
     }
 
     public void SetAttackState(AttackState state)
     {
-        attackState = state;
+        _attackState = state;
     }
-    public void SetAttackPower(AtackPower power)
+    public void SetAttackMode(AttackMode power)
     {
-        attackPower = power;
+        _attackPower = power;
     }
     public void SetState(State State)
     {
-        state = State;
+        _state = State;
+    }
+
+    public void SetBotState(BotState state)
+    {
+        _botState = state;
     }
 }

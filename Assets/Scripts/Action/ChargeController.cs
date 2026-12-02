@@ -3,59 +3,32 @@ using UnityEngine.UI;
 
 public class ChargeController : MonoBehaviour
 {
-    [SerializeField] private float maxChargeTime = 1.5f;
-    [SerializeField] private float maxPos = 500f;
-    [SerializeField] private float maxSize = 300f;
-    [SerializeField] private Image pointImage;
-    [SerializeField] private Image arrowImage;
-    //position
-    RectTransform pos;
-    Vector2 initPos = new Vector2(0, 250);
-    //height
-    RectTransform imageSize;
-    Vector2 initSize = new Vector2(100, 100);
-
-
-    private AtackController ac;
-    private StateManager stateManager;
+    [SerializeField] private float _maxChargeTime = 1.5f;
+    [SerializeField] private Image _gaugeImage = null;
+    private const float METER_SPEED = 1.0f;
+    private Coroutine _meter = null;
+    private AttackController _attackController = null;
+    private StateManager _stateManager = null;
 
     private void Awake()
     {
-        ac = GetComponent<AtackController>();
-        stateManager = GetComponent<StateManager>();
-
-        pos = pointImage.rectTransform;
-        imageSize = arrowImage.rectTransform;
-        pos.anchoredPosition = initPos;
-        imageSize.sizeDelta = initSize;
+        _attackController = GetComponent<AttackController>();
+        _stateManager = GetComponent<StateManager>();
+        //初期化
+        _gaugeImage.fillAmount = 0;
     }
 
     private void Update()
     {
-        if (stateManager.attackState == AttackState.Charge)
+        float speed = 1f / _maxChargeTime;
+
+        if (_stateManager._attackState == AttackState.Aim)
         {
-            pointImage.enabled = true;
-            float speed = (maxPos - initPos.y) / maxChargeTime;
-            float speedSize = (maxSize - initSize.y) / maxChargeTime;
-            float height = pos.anchoredPosition.y;
-            float heightSize = imageSize.sizeDelta.y;
-            height += speed * Time.deltaTime;
-            heightSize += speedSize * Time.deltaTime;
-
-            height = Mathf.Clamp(height, initPos.y, maxPos);
-            heightSize = Mathf.Clamp(heightSize, initSize.y, maxSize);
-
-            pos.anchoredPosition = new Vector2(initPos.x,height);
-            imageSize.sizeDelta = new Vector2(imageSize.sizeDelta.x, heightSize);
-            float chargeRate = (height - initPos.y) / (maxPos - initPos.y);
-            ac.SetCharge(chargeRate, pointImage.transform.position);
+            _gaugeImage.fillAmount += speed * Time.deltaTime;
         }
         else
         {
-            pos.anchoredPosition = initPos;
-            imageSize.sizeDelta = initSize;
-            ac.SetCharge(0);
-            pointImage.enabled = false;
-        } 
+            _gaugeImage.fillAmount = 0;
+        }
     }
 }

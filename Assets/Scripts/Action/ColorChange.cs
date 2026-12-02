@@ -4,56 +4,56 @@ using UnityEngine.UI;
 
 public class ColorChange : MonoBehaviour
 {
-    private List<Material> tankColors = new();
+    private List<Material> _tankColors = new();
 
-    PlayerInputController inputCon;
-    BotController botCon;
+    PlayerInputController _inputCon = null; 
+    BotController _botCon = null;
 
-    Image image;
+    Image _image = null;
 
     private void OnEnable()
     {
-        inputCon = GetComponentInParent<PlayerInputController>();
-        botCon = GetComponentInParent<BotController>();
+        _inputCon = GetComponentInParent<PlayerInputController>();
+        _botCon = GetComponentInParent<BotController>();
 
-        if(inputCon != null)
+        if(_inputCon != null)
         {
-            inputCon.OnMoveStop(true);
+            _inputCon.OnMoveStop(true);
         }
-        if (botCon != null)
+        if (_botCon != null)
         {
-            botCon.OnMoveStop(true);
+            _botCon.OnMoveStop(true);
         }
     }
 
     private void OnDisable()
     {
-        if(inputCon != null)
+        if(_inputCon != null)
         {
-            inputCon.OnMoveStop(false);
+            _inputCon.OnMoveStop(false);
         }
-        if (botCon != null)
+        if (_botCon != null)
         {
-            botCon.OnMoveStop(false);
+            _botCon.OnMoveStop(false);
         }
     }
 
     private void Start()
     {
         MeshRenderer[] renderers = GetComponentsInChildren<MeshRenderer>();
-        image = GetComponent<Image>();
-        if(JoinDataHolder.instance != null)
+        _image = GetComponent<Image>();
+        if(JoinDataHolder.Instance != null)
         {
-            var id = JoinDataHolder.instance.GetPlayerData[transform.root.gameObject];
+            int id = JoinDataHolder.Instance.GetPlayerData[transform.root.gameObject];
             if (renderers != null)
             {
-                foreach (var renderer in renderers)
+                foreach (Renderer renderer in renderers)
                 {
-                    foreach (var material in renderer.materials)
+                    foreach (Material material in renderer.materials)
                     {
                         if (material.name.Contains("TankColor"))
                         {
-                            tankColors.Add(material);
+                            _tankColors.Add(material);
                         }
                     }
                 }
@@ -76,7 +76,7 @@ public class ColorChange : MonoBehaviour
                 }
             }
 
-            if (image != null)
+            if (_image != null)
             {
                 switch (id)
                 {
@@ -101,14 +101,14 @@ public class ColorChange : MonoBehaviour
 
     void SetColor(Color color)
     {
-        foreach (var material in tankColors)
+        foreach (Material material in _tankColors)
         {
             material.color = color;
         }
     }
     void SetImageColor(Color color)
     {
-        color.a = image.color.a;
-        image.color = color;
+        color.a = _image.color.a;
+        _image.color = color;
     }
 }

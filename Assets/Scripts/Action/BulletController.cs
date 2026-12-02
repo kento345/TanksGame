@@ -1,56 +1,63 @@
-﻿using Unity.VisualScripting;
+﻿using DG.Tweening;
+using Unity.VisualScripting;
 using UnityEngine;
+
+public enum Reflection
+{
+    None,
+    Zero,
+    One,
+}
 
 public class BulletController : MonoBehaviour
 {
-    [SerializeField] private ParticleSystem exprosionPrefab;
-    private float height = 1.5f;
+    [SerializeField] private ParticleSystem EXPLOSION_PREFAB = null;
+    private const float SPEED = 5f;
+    private Reflection _reflection = Reflection.None;
+    
+    //public GameObject _Owner { get; private set; }
 
-    private float angle = 0;
-    public GameObject Owner { get; private set; }
+    [SerializeField] private LayerMask _hitLayer = default;
+    [SerializeField] private LayerMask _playerHitLayer = default;
 
-    [SerializeField] private LayerMask hitLayer;
-
-    Rigidbody rb;
-    AtackController attack;
+    Rigidbody _rb = null;
+    AttackController _attackController = null;
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody>();
+        _rb = GetComponent<Rigidbody>();
     }
 
-    private void Update()
+   private void FixedUpdate()
     {
-        if (rb.position.y < height)
+        if(_reflection == Reflection.None) { return; }
+
+        Vector3 move = transform.forward * SPEED * Time.fixedDeltaTime;
+        _rb.MovePosition(transform.position + move);
+    }
+
+    public void Shot(Vector3 startPos, AttackMode state)
+    {
+        transform.position = startPos;
+        if(state == AttackMode.Bounce)
         {
-            rb.rotation = Quaternion.Slerp(rb.rotation, Quaternion.Euler(30, angle, 0), Time.deltaTime * 10f);
+            _reflection = Reflection.One;
+        }
+        else
+        {
+            _reflection = Reflection.Zero;
         }
     }
 
-    public void Shot(Vector3 startPos, Vector3 endPos)
+    void Bounce(Vector3 normal)
     {
-        //水平方向
-        var direction = endPos - startPos;
-        direction.y = 0;
+        Vector3 reflectedDirection = Vector3.Reflect(transform.forward, normal).normalized;
 
-        var distance = direction.magnitude;
+        reflectedDirection.y = 0f;
 
-        var gravity = -Physics.gravity.y;
-
-        var verSpeed = Mathf.Sqrt(2f * gravity * height);
-
-        var timeUp = verSpeed / gravity;
-
-        var timeDown = Mathf.Sqrt(2f * height / gravity);
-
-        var totalTime = timeUp + timeDown;
-
-        var horVelocity = direction / totalTime;
-
-        var velocity = horVelocity;
-        velocity.y = verSpeed;
-
-        rb.linearVelocity = velocity;
+        transform.rotation = Quaternion.LookRotation(
+            reflectedDirection,
+            Vector3.up);
     }
 
     /// <summary>
@@ -58,28 +65,40 @@ public class BulletController : MonoBehaviour
     /// </summary>
     /// <param name="controller"></param>
     /// <param name="a"></param>
-    public void SetAttackController(AtackController controller ,float a)
+    public void SetAttackController(AttackController controller ,float a)
     {
-        attack = controller;
-        angle = a;
+        _attackController = controller;
     }
 
-    /// <summary>
+/*    /// <summary>
     /// 生成者を認識
     /// </summary>
     /// <param name="owner"></param>
     public void SetOwner(GameObject owner)
     {
-        Owner = owner;
-    }
+        _Owner = owner;
+    }*/
 
-
-    private void OnTriggerEnter(Collider other)
+    private void OnCollisionEnter(Collision collision)
     {
-        if (((1 << other.gameObject.layer) & hitLayer) != 0)
+        if (((1 << collision.gameObject.layer) & _hitLayer) != 0)
         {
-            attack.BulletDestory();
-            var obj = Instantiate(exprosionPrefab, transform.position, Quaternion.identity);
+            if(_reflection == Reflection.One)
+            {
+                Bounce(collision.contacts[0].normal);
+                _reflection = Reflection.Zero;
+                return;
+            }
+            _attackController.BulletDestory();
+            ParticleSystem effect = Instantiate(EXPLOSION_PREFAB, transform.position, Quaternion.identity);
+            effect.Play();
+            Destroy(this.gameObject);
+        }
+
+        if (((1 << collision.gameObject.layer) & _playerHitLayer) != 0)
+        {
+            _attackController.BulletDestory();
+            ParticleSystem obj = Instantiate(EXPLOSION_PREFAB, transform.position, Quaternion.identity);
             obj.Play();
             Destroy(this.gameObject);
         }

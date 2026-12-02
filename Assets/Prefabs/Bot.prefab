@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6119271009458556051}
   - component: {fileID: 3027512509526211538}
   - component: {fileID: 8620108808921065017}
-  m_Layer: 9
+  m_Layer: 6
   m_Name: Arrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -88,11 +88,10 @@ GameObject:
   - component: {fileID: 7533802260590001331}
   - component: {fileID: 181730431770853278}
   - component: {fileID: 7283427705138934557}
-  - component: {fileID: 4014881601390004332}
   - component: {fileID: 577741038221034991}
   - component: {fileID: 4706027006675581998}
   - component: {fileID: 4962144974520499776}
-  m_Layer: 9
+  m_Layer: 6
   m_Name: Bot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -128,10 +127,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b6e729727772a0478d1e76dd6bce5cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BotController
-  objectLayer:
+  _objectLayer:
     serializedVersion: 2
     m_Bits: 512
-  playerLayer:
+  _playerLayer:
     serializedVersion: 2
     m_Bits: 64
 --- !u!114 &7533802260590001331
@@ -146,10 +145,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8dc663689521d9e46bb9c48a3514ada5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoveControlleer
-  speed: 5
-  moveRate: 0.3
-  rotaSpeed: 10
-  rotaRate: 0.7
+  _speed: 5
+  _rotaSpeed: 10
 --- !u!114 &181730431770853278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -162,7 +159,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2fffa11e52b898b4cac24d2731c03526, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AtackController
-  bullet: {fileID: 6940305038032296104, guid: fdc52e85c4e5a094494332390fa9199a, type: 3}
+  _bullet: {fileID: 6940305038032296104, guid: fdc52e85c4e5a094494332390fa9199a, type: 3}
 --- !u!114 &7283427705138934557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -175,23 +172,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a43d74f1490c6b34b869bc1988c1b9e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StateManager
---- !u!114 &4014881601390004332
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2747569295512726157}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1d37ad4d4d5b6f4f9ed87257a7de271, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChargeController
-  maxChargeTime: 1.5
-  maxPos: 500
-  maxSize: 300
-  pointImage: {fileID: 3606684150825000874}
-  arrowImage: {fileID: 8620108808921065017}
 --- !u!114 &577741038221034991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -204,7 +184,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81a4a3d9739207b41a102f8685a98f13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitController
-  bulletLayer:
+  _bulletLayer:
     serializedVersion: 2
     m_Bits: 128
 --- !u!54 &4706027006675581998
@@ -267,7 +247,7 @@ GameObject:
   - component: {fileID: 735499656858920214}
   - component: {fileID: 4674218304453710012}
   - component: {fileID: 4983466160336359031}
-  m_Layer: 9
+  m_Layer: 6
   m_Name: AimCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -372,7 +352,7 @@ GameObject:
   - component: {fileID: 8951850465930707290}
   - component: {fileID: 4694165811812396943}
   - component: {fileID: 7602032249163241173}
-  m_Layer: 9
+  m_Layer: 10
   m_Name: Point
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -387,7 +367,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7878740661085969520}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -22}
+  m_LocalPosition: {x: 0, y: 0, z: -5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -460,9 +440,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2aeba32b8fde4d049aa1813d369aee14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SensorController
-  playerLayer:
+  _playerLayer:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 0
 --- !u!65 &7602032249163241173
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -534,11 +514,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -4606869947750833740, guid: 06cdc8d71bc5371408b340eb71884fd3, type: 3}
       propertyPath: m_Layer
-      value: 9
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: -2767421487434936234, guid: 06cdc8d71bc5371408b340eb71884fd3, type: 3}
       propertyPath: m_Layer
-      value: 9
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 06cdc8d71bc5371408b340eb71884fd3, type: 3}
       propertyPath: m_Name
@@ -546,15 +526,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 06cdc8d71bc5371408b340eb71884fd3, type: 3}
       propertyPath: m_Layer
-      value: 9
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 4193184168706059673, guid: 06cdc8d71bc5371408b340eb71884fd3, type: 3}
       propertyPath: m_Layer
-      value: 9
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 8836970385329486131, guid: 06cdc8d71bc5371408b340eb71884fd3, type: 3}
       propertyPath: m_Layer
-      value: 9
+      value: 6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

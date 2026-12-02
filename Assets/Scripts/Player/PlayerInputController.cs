@@ -4,20 +4,20 @@ using UnityEngine.InputSystem;
 public class PlayerInputController : MonoBehaviour
 {
     //入力値
-    Vector2 inputVer;
+    Vector2 _inputVer;
     //入力値を参照
-    public Vector2 InputVer => inputVer;
+    public Vector2 InputVer => _inputVer;
 
     //-----Script-----
-    private StateManager state;
-    private MoveControlleer move;
-    private AtackController atack;
+    private StateManager _state;
+    private MoveController _move;
+    private AttackController _attack;
 
     private void Awake()
     {
-        state = GetComponent<StateManager>();
-        move = GetComponent<MoveControlleer>();
-        atack = GetComponent<AtackController>();
+        _state = GetComponent<StateManager>();
+        _move = GetComponent<MoveController>();
+        _attack = GetComponent<AttackController>();
     }
 
 
@@ -27,10 +27,10 @@ public class PlayerInputController : MonoBehaviour
     /// <param name="context"></param>
     public void OnMove(InputAction.CallbackContext context)
     {
-        inputVer = context.ReadValue<Vector2>();
+        _inputVer = context.ReadValue<Vector2>();
         //入力の更新
         //state.UpdateMoveState(inputVer);
-        move.SetMoveInput(inputVer);
+        _move.SetMoveInput(_inputVer);
     }
 
 
@@ -38,15 +38,27 @@ public class PlayerInputController : MonoBehaviour
     /// 攻撃処理
     /// </summary>
     /// <param name="context"></param>
-    public void OnAtack(InputAction.CallbackContext context)
+    public void OnShot1(InputAction.CallbackContext context)
     {
         if (context.performed)
         {
-            atack.Attack(AttackState.Charge);
+            _attack.Attack(AttackState.Aim, AttackMode.Normal);
         }
         if (context.canceled)
         {
-            atack.Attack(AttackState.Atatck);
+            _attack.Attack(AttackState.Attack, AttackMode.Normal);
+        }
+    }
+
+    public void OnShot2(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            _attack.Attack(AttackState.Aim, AttackMode.Bounce);
+        }
+        if (context.canceled)
+        {
+            _attack.Attack(AttackState.Attack, AttackMode.Bounce);
         }
     }
 
@@ -56,8 +68,8 @@ public class PlayerInputController : MonoBehaviour
     /// <param name="x"></param>
     public void OnMoveStop(bool x)
     {
-        if (move == null || atack == null) { return; }
-        move.enabled = x;
-        atack.enabled = x;
+        if (_move == null || _attack == null) { return; }
+        _move.enabled = x;
+        _attack.enabled = x;
     }
 }

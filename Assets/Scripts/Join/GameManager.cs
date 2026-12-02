@@ -1,58 +1,60 @@
 ﻿using NUnit.Framework;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using TMPro;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    public static GameManager instance { get; private set; }
-    [SerializeField] private GameObject botPreefab = default;
-    [SerializeField] private Transform[] pos = default;
-    private GameObject joinObj;
-    [SerializeField] private GameObject resultPanel;
-    [SerializeField] private TextMeshProUGUI resultText;
+    public static GameManager Instance { get; private set; }
+    [SerializeField] private const GameObject botPrefab = default;
+    [SerializeField] private Transform[] _pos = default;
+    private GameObject _joinObj;
+    [SerializeField] private GameObject _resultPanel;
+    [SerializeField] private TextMeshProUGUI _resultText;
 
-    private Dictionary<GameObject,int> ActivePlayers = new();
-    private List<GameObject> playerList = new();
-    private List<GameObject> botList = new();
+    private Dictionary<GameObject,int> _activePlayers = new();
+    private List<GameObject> _playerList = new();
+    private List<GameObject> _botList = new();
 
     void Awake()
     {
-        if(instance != null && instance != this)
+        if(Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
-        instance = this;
+        Instance = this;
 
-        if (JoinDataHolder.instance == null) { return; }
-        //DontDestoryObjectを取得
-        joinObj = JoinDataHolder.instance.gameObject;
-        
+        if (JoinDataHolder.Instance == null) { return; }
+        //DontDestroyObjectを取得
+        _joinObj = JoinDataHolder.Instance.gameObject;
+
         //インスタンスで保持しているPlayer情報を取得
-        var players = JoinDataHolder.instance.GetPlayerData;
+        IReadOnlyDictionary<GameObject,int> players = JoinDataHolder.Instance.GetPlayerData;
 
-        foreach (var player in players)
+        foreach(KeyValuePair<GameObject,int> player in players)
         {
-            player.Key.transform.position = pos[player.Value - 1].position;
-            player.Key.transform.rotation = pos[player.Value - 1].rotation;
-            foreach (var child in player.Key.GetComponentsInChildren<Transform>(true))
+            player.Key.transform.position = _pos[player.Value - 1].position;
+            player.Key.transform.rotation = _pos[player.Value - 1].rotation;
+            foreach (Transform child in player.Key.GetComponentsInChildren<Transform>(true))
             {
                 child.gameObject.SetActive(true);
             }
         }
         int i = players.Count;
-        while(i < pos.Length)
+        while(i < _pos.Length)
         {
-            var bot = Instantiate(botPreefab, pos[i].position, pos[i].rotation);
-            JoinDataHolder.instance.SetPlayerData(bot, i + 1);
-            botList.Add(bot);
+            GameObject bot = Instantiate(botPrefab, _pos[i].position, _pos[i].rotation);
+            JoinDataHolder.Instance.SetPlayerData(bot, i + 1);
+            _botList.Add(bot);
             i++;
         }
 
-        ActivePlayers = new Dictionary<GameObject,int>(JoinDataHolder.instance.GetPlayerData);
+        _activePlayers = new Dictionary<GameObject,int>(JoinDataHolder.Instance.GetPlayerData);
         Time.timeScale = 1.0f;
     }
 
@@ -60,9 +62,9 @@ public class GameManager : MonoBehaviour
     {
         List<GameObject> deadPlayers = new();
         Debug.Log(Time.timeScale);
-        foreach (var p in ActivePlayers)
+        foreach (KeyValuePair<GameObject,int> p in _activePlayers)
         {
-            var life = p.Key.GetComponent<HitController>();
+            HitController life = p.Key.GetComponent<HitController>();
 
             if (life != null && !life.IsAlive)
             {
@@ -70,17 +72,17 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        foreach (var player in deadPlayers)
+        foreach (GameObject player in deadPlayers)
         {
-            ActivePlayers.Remove(player);
+            _activePlayers.Remove(player);
         }
 
-        if (ActivePlayers.Count == 1)
+        if (_activePlayers.Count == 1)
         {
-            foreach (var p in ActivePlayers)
+            foreach (KeyValuePair<GameObject,int> p in _activePlayers)
             {
-                resultText.text = $"Win: {p.Key.name.Replace("(Clone)", "")}{p.Value}";
-                resultPanel.SetActive(true);
+                _resultText.text = $"Win: {p.Key.name.Replace("(Clone)", "")}{p.Value}";
+                _resultPanel.SetActive(true);
                 Time.timeScale = 0.0f;
             }
         }
@@ -88,12 +90,12 @@ public class GameManager : MonoBehaviour
 
     public void OnReset()
     {
-        var currentScene = SceneManager.GetActiveScene().name;
-        if (JoinDataHolder.instance != null)
+        string currentScene = SceneManager.GetActiveScene().name;
+        if (JoinDataHolder.Instance != null)
         {
-            foreach (var bot in botList)
+            foreach (GameObject bot in _botList)
             {
-                JoinDataHolder.instance.RemoveBotData(bot);
+                JoinDataHolder.Instance.RemoveBotData(bot);
             }
         }
         SceneManager.LoadScene(currentScene);
@@ -101,11 +103,11 @@ public class GameManager : MonoBehaviour
 
     public void OnTitle()
     {
-        foreach(var p in JoinDataHolder.instance.GetPlayerData)
+        foreach(KeyValuePair<GameObject,int> p in JoinDataHolder.Instance.GetPlayerData)
         {
             Destroy(p.Key);
         }
-        Destroy(joinObj);
+        Destroy(_joinObj);
         SceneManager.LoadScene("JoinScene");
     }
 }
