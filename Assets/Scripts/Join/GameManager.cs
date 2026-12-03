@@ -10,14 +10,13 @@ using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
-    [SerializeField] private const GameObject botPrefab = default;
-    [SerializeField] private Transform[] _pos = default;
-    private GameObject _joinObj;
-    [SerializeField] private GameObject _resultPanel;
-    [SerializeField] private TextMeshProUGUI _resultText;
+    [SerializeField] private const GameObject botPrefab = null;
+    [SerializeField] private Transform[] _pos = null;
+    private GameObject _joinObj = null;
+    [SerializeField] private GameObject _resultPanel = null;
+    [SerializeField] private TextMeshProUGUI _resultText = null;
 
     private Dictionary<GameObject,int> _activePlayers = new();
-    private List<GameObject> _playerList = new();
     private List<GameObject> _botList = new();
 
     void Awake()
@@ -54,7 +53,7 @@ public class GameManager : MonoBehaviour
             i++;
         }
 
-        _activePlayers = new Dictionary<GameObject,int>(JoinDataHolder.Instance.GetPlayerData);
+        _activePlayers = new Dictionary<GameObject, int>(JoinDataHolder.Instance.GetPlayerData);
         Time.timeScale = 1.0f;
     }
 

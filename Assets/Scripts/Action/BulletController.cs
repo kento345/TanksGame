@@ -11,7 +11,8 @@ public enum Reflection
 
 public class BulletController : MonoBehaviour
 {
-    [SerializeField] private ParticleSystem EXPLOSION_PREFAB = null;
+    //EXPLOSION_PREFAB
+    [SerializeField] private ParticleSystem _explosionPrefab = null;
     private const float SPEED = 5f;
     private Reflection _reflection = Reflection.None;
     
@@ -33,6 +34,8 @@ public class BulletController : MonoBehaviour
         if(_reflection == Reflection.None) { return; }
 
         Vector3 move = transform.forward * SPEED * Time.fixedDeltaTime;
+
+
         _rb.MovePosition(transform.position + move);
     }
 
@@ -90,7 +93,7 @@ public class BulletController : MonoBehaviour
                 return;
             }
             _attackController.BulletDestory();
-            ParticleSystem effect = Instantiate(EXPLOSION_PREFAB, transform.position, Quaternion.identity);
+            ParticleSystem effect = Instantiate(_explosionPrefab, transform.position, Quaternion.identity);
             effect.Play();
             Destroy(this.gameObject);
         }
@@ -98,7 +101,7 @@ public class BulletController : MonoBehaviour
         if (((1 << collision.gameObject.layer) & _playerHitLayer) != 0)
         {
             _attackController.BulletDestory();
-            ParticleSystem obj = Instantiate(EXPLOSION_PREFAB, transform.position, Quaternion.identity);
+            ParticleSystem obj = Instantiate(_explosionPrefab, transform.position, Quaternion.identity);
             obj.Play();
             Destroy(this.gameObject);
         }

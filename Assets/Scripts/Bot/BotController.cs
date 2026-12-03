@@ -15,30 +15,30 @@ public class BotController : MonoBehaviour
     public Vector2 InputVer => _inputVer;  //入力値を参照
 
     [Header("攻撃設定")]
-    [SerializeField] private float _bulletSpeed = 5f;
-    private Vector3 _moveTarget;
+    [SerializeField] private float _bulletSpeed = 5f;  //弾速(BulletControllerの弾速と同じにする)
+    private Vector3 _moveTarget = Vector3.zero;  
     private bool _hasMove = false;
 
     [Header("判定")]
     [SerializeField] private LayerMask _objectLayer;
     [SerializeField] private LayerMask _playerLayer;
-    private float _direction = 1.5f; //Rayの距離
-    Ray _ray; //Ray
-    RaycastHit _hit; //RayHit情報
+    private float _direction = 5f; //Rayの距離
+    Ray _ray = default; //Ray
+    RaycastHit _hit = default; //RayHit情報
 
     //-----Component-----
 
 
     //-----Script-----
-    MoveController _move;            //移動Script
-    private AttackController _atack;   //攻撃Script
-    private StateManager _state;      //ステートScript
-    private SensorController _sensor; //センサーScript
+    MoveController _move = null;            //移動Script
+    private AttackController _attack = null;   //攻撃Script
+    private StateManager _state = null;      //ステートScript
+    private SensorController _sensor = null; //センサーScript
 
     void Start()
     {
         _move  = GetComponent<MoveController>();
-        _atack = GetComponent<AttackController>();
+        _attack = GetComponent<AttackController>();
         _state = GetComponent<StateManager>();
         _sensor = GetComponentInChildren<SensorController>();
     }
@@ -190,9 +190,33 @@ public class BotController : MonoBehaviour
 
         Vector3 targetPos = PredictPosition(target);
 
-        TargetRotate(targetPos);
+        if(CheckObj())
+        {
+            if (TargetRotate(targetPos))
+            {
 
-
+                _attack.Attack(AttackState.Aim, AttackMode.Bounce);
+            }
+            else
+            {
+                OnMove(Vector2.zero);
+                _state.SetBotState(BotState.Chase);
+                return;
+            }
+        }
+        else
+        {
+            if (TargetRotate(targetPos))
+            {
+                _attack.Attack(AttackState.Aim, AttackMode.Normal);
+            }
+            else
+            {
+                OnMove(Vector2.zero);
+                _state.SetBotState(BotState.Chase);
+                return;
+            }
+        }
     }
 
     /// <summary>
@@ -223,13 +247,13 @@ public class BotController : MonoBehaviour
     /// 回転処理
     /// </summary>
     /// <param name="targetPos"></param>
-    void TargetRotate(Vector3 targetPos)
+    bool TargetRotate(Vector3 targetPos)
     {
         Vector3 targetDir = Direction(targetPos);
         if(targetPos.sqrMagnitude < 0.01f)
         {
             OnMove(Vector2.zero);
-            return;
+            return false;
         }
         float angle = Vector3.SignedAngle(transform.forward,
                                   targetDir,
@@ -239,11 +263,12 @@ public class BotController : MonoBehaviour
         {
             //回転(-1->左, 1->右)
             OnMove(new Vector2(Mathf.Sign(angle), 0f));
-            return;
+            return true;
         }
         else
         {
             OnMove(Vector2.zero);
+            return false;
         }
     }
 
@@ -288,8 +313,8 @@ public class BotController : MonoBehaviour
     /// <param name="x"></param>
     public void OnMoveStop(bool x)
     {
-        if (_move == null || _atack == null) { return; }
+        if (_move == null || _attack == null) { return; }
         _move.enabled = x;
-        _atack.enabled = x;
+        _attack.enabled = x;
     }
 }

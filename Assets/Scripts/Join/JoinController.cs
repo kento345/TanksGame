@@ -10,7 +10,7 @@ public class JoinController : MonoBehaviour
     [SerializeField] private InputAction _joinAction = default;
     [SerializeField] private InputAction _startAction = default;
     [SerializeField] private GameObject _playerPrefab = default;
-    private int _maxPlayer = 4;
+    private const int MAXPLAYERS = 4;
     //-----Text-----
     [SerializeField] private TextMeshProUGUI _p1text;
     [SerializeField] private TextMeshProUGUI _p2text;
@@ -46,7 +46,7 @@ public class JoinController : MonoBehaviour
     {
         InputDevice device = context.control.device;
         //既に参加済み,4人以上参加してたらreturn
-        if (_playerMap.ContainsKey(device) || _playerMap.Count >= _maxPlayer) { return; }
+        if (_playerMap.ContainsKey(device) || _playerMap.Count >= MAXPLAYERS) { return; }
 
         int playerID = _playerMap.Count;
         _playerMap.Add(device, playerID);

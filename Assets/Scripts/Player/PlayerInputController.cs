@@ -3,21 +3,58 @@ using UnityEngine.InputSystem;
 
 public class PlayerInputController : MonoBehaviour
 {
-    //入力値
-    Vector2 _inputVer;
+    //入力
+    [SerializeField] private InputActionReference _moveAction = null;
+    [SerializeField] private InputActionReference _shot1Action = null;
+    [SerializeField] private InputActionReference _shot2Action = null;
+
+
+    Vector2 _inputVer = Vector2.zero;
     //入力値を参照
     public Vector2 InputVer => _inputVer;
 
     //-----Script-----
-    private StateManager _state;
-    private MoveController _move;
-    private AttackController _attack;
+    private StateManager _state = null;
+    private MoveController _move = null;
+    private AttackController _attack = null;
 
     private void Awake()
     {
         _state = GetComponent<StateManager>();
         _move = GetComponent<MoveController>();
         _attack = GetComponent<AttackController>();
+    }
+
+    /// <summary>
+    /// キー入力の登録
+    /// </summary>
+    void OnEnable()
+    {
+        _moveAction.action.Enable();
+        _moveAction.action.performed += OnMove;
+        _moveAction.action.canceled += OnMove;
+        _shot1Action.action.Enable();
+        _shot1Action.action.performed += OnShot1;
+        _shot1Action.action.canceled += OnShot1;
+        _shot2Action.action.Enable();
+        _shot2Action.action.performed += OnShot2;
+        _shot2Action.action.canceled += OnShot2;
+    }
+
+    /// <summary>
+    /// キー入力の解除
+    /// </summary>
+    void OnDisable()
+    {
+        _moveAction.action.Disable();
+        _moveAction.action.performed -= OnMove;
+        _moveAction.action.canceled -= OnMove;
+        _shot1Action.action.Disable();
+        _shot1Action.action.performed -= OnShot1;
+        _shot1Action.action.canceled -= OnShot1;
+        _shot2Action.action.Disable();
+        _shot2Action.action.performed -= OnShot2;
+        _shot2Action.action.canceled -= OnShot2;
     }
 
 
@@ -35,7 +72,7 @@ public class PlayerInputController : MonoBehaviour
 
 
     /// <summary>
-    /// 攻撃処理
+    /// 通常弾の発射
     /// </summary>
     /// <param name="context"></param>
     public void OnShot1(InputAction.CallbackContext context)
@@ -50,6 +87,10 @@ public class PlayerInputController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// バウンド弾の発射
+    /// </summary>
+    /// <param name="context"></param>
     public void OnShot2(InputAction.CallbackContext context)
     {
         if (context.performed)
