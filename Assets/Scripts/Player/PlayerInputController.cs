@@ -79,10 +79,12 @@ public class PlayerInputController : MonoBehaviour
     {
         if (context.performed)
         {
+            Debug.Log("Shot1");
             _attack.Attack(AttackState.Aim, AttackMode.Normal);
         }
         if (context.canceled)
         {
+            Debug.Log("Shot1End");
             _attack.Attack(AttackState.Attack, AttackMode.Normal);
         }
     }

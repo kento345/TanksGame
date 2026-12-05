@@ -723,6 +723,90 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1354097130}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1354097130}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1354097130}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: OnMove
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: OnShot1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: OnShot2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PlayerInputController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PlayerInputController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PlayerInputController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[0].m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[2].m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844395119569405449, guid: 40d674c374591494ba070787c84be016, type: 3}
+      propertyPath: m_ActionEvents.Array.data[19].m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 9027185750979430360, guid: 40d674c374591494ba070787c84be016, type: 3}
       propertyPath: m_Name
       value: Player
@@ -833,6 +917,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 9027185750979430360, guid: 40d674c374591494ba070787c84be016, type: 3}
   m_PrefabInstance: {fileID: 648914686}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1354097130 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9021555052321875145, guid: 40d674c374591494ba070787c84be016, type: 3}
+  m_PrefabInstance: {fileID: 648914686}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1354097123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 405e03a3fd4d2644bb383ec7966f4ff5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputController
 --- !u!1001 &1795598541
 PrefabInstance:
   m_ObjectHideFlags: 0

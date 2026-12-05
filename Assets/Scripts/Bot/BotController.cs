@@ -20,7 +20,6 @@ public class BotController : MonoBehaviour
     private bool _hasMove = false;
 
     [Header("判定")]
-    [SerializeField] private LayerMask _objectLayer;
     [SerializeField] private LayerMask _playerLayer;
     private float _direction = 5f; //Rayの距離
     Ray _ray = default; //Ray
@@ -89,17 +88,17 @@ public class BotController : MonoBehaviour
     }
 
     /// <summary>
-    /// Rayを作りObjの判定
+    /// Rayを作りPlayerの判定
     /// </summary>
     /// <returns></returns>
-    bool CheckObj()
+    bool CheckPlayer(Vector3 target)
     {
-        Vector3 origin = transform.position + new Vector3(0, 0.5f, 0);
-        Vector3 dir = transform.forward;
+        Vector3 origin = transform.position + new Vector3(0, 0.5f, 0) + 0.8f * transform.forward;
+        Vector3 dir = new Vector3(target.x, target.y + 0.5f, target.z) - origin;
         _ray = new Ray(origin, dir);
-        Debug.DrawRay(origin, dir * _direction, Color.red);
+        Debug.DrawRay(origin, dir, Color.red);
 
-        return Physics.Raycast(_ray, out _hit, _direction, _objectLayer);
+        return Physics.Raycast(_ray, out _hit, dir.magnitude, _playerLayer);
     }
 
     /// <summary>
@@ -190,12 +189,11 @@ public class BotController : MonoBehaviour
 
         Vector3 targetPos = PredictPosition(target);
 
-        if(CheckObj())
+        if(CheckPlayer(targetPos))
         {
             if (TargetRotate(targetPos))
             {
-
-                _attack.Attack(AttackState.Aim, AttackMode.Bounce);
+                _attack.Attack(AttackState.Attack, AttackMode.Normal);
             }
             else
             {
@@ -208,7 +206,8 @@ public class BotController : MonoBehaviour
         {
             if (TargetRotate(targetPos))
             {
-                _attack.Attack(AttackState.Aim, AttackMode.Normal);
+
+                _attack.Attack(AttackState.Attack, AttackMode.Bounce);
             }
             else
             {
@@ -216,6 +215,7 @@ public class BotController : MonoBehaviour
                 _state.SetBotState(BotState.Chase);
                 return;
             }
+          
         }
     }
 
@@ -263,12 +263,13 @@ public class BotController : MonoBehaviour
         {
             //回転(-1->左, 1->右)
             OnMove(new Vector2(Mathf.Sign(angle), 0f));
-            return true;
+            return false;
         }
         else
         {
+            //正面
             OnMove(Vector2.zero);
-            return false;
+            return true;
         }
     }
 

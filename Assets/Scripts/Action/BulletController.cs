@@ -68,7 +68,7 @@ public class BulletController : MonoBehaviour
     /// </summary>
     /// <param name="controller"></param>
     /// <param name="a"></param>
-    public void SetAttackController(AttackController controller ,float a)
+    public void SetAttackController(AttackController controller)
     {
         _attackController = controller;
     }

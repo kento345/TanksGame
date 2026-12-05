@@ -15,7 +15,7 @@ public class AttackController : MonoBehaviour
     //-----硬直---------
     private const float RECOVERY_TIME = 0.5f;//硬直時間
 
-    private AttackMode _curentPower = AttackMode.Normal;   //現在の攻撃
+    private AttackMode _curentMode = AttackMode.Normal;   //現在の攻撃
 
 
     Rigidbody _rb = null;
@@ -36,38 +36,33 @@ public class AttackController : MonoBehaviour
     /// <param name="x"></param>
     public void Attack(AttackState state, AttackMode mode)
     {
+        //非表示中は処理されない
         if (!enabled) {return; }
-    　　//Aim
+
         if (state == AttackState.Aim)
         {
             if (_stateManager._attackState == AttackState.Cooldown || _stateManager._attackState == AttackState.Aim) { return; }
+            //ステート更新
             _stateManager.SetAttackState(state); 
         }
         //攻撃開始
-        if (state == AttackState.Attack && _currentBullet == null)
+        if (state == AttackState.Attack &&  _stateManager._attackState == AttackState.Aim  &&  _currentBullet == null)
         {
-            if (_stateManager._attackState == AttackState.Cooldown) { return; }
+            //ステート更新 + Mode更新
+            _stateManager.SetAttackState(state);
+            _stateManager.SetAttackMode(mode);
+            _curentMode = mode;
 
-            if (_stateManager._attackState == AttackState.Aim)
+            float y = transform.eulerAngles.y;
+            Vector3 spawnPosition = transform.position + transform.forward + Vector3.up * 0.5f;
+            _currentBullet = Instantiate(_bullet, spawnPosition, Quaternion.Euler(0, y, 0));
+            StartCoroutine(RigidCount());
+            BulletController p = _currentBullet.GetComponent<BulletController>();
+            if (p != null)
             {
-                _stateManager.SetAttackMode(mode);
-
-                _stateManager.SetAttackState(state);
-                //attackPowerステートがStrongならstrongPower,それ以外ならweakPower
-                _curentPower = _stateManager._attackPower;
-
-                float y = transform.eulerAngles.y;
-                Vector3 spawnPosition = transform.position + transform.forward;
-                spawnPosition.y = 0.5f;
-                _currentBullet = Instantiate(_bullet, spawnPosition, Quaternion.Euler(0, y, 0));
-                StartCoroutine(RigidCount());
-                BulletController p = _currentBullet.GetComponent<BulletController>();
-                if(p != null)
-                {
-                    p.SetAttackController(this,y);
-                    p.Shot(_currentBullet.transform.position, _curentPower);
-                    //p.SetOwner(gameObject);
-                }
+                p.SetAttackController(this);
+                p.Shot(_currentBullet.transform.position, _curentMode);
+                //p.SetOwner(gameObject);
             }
         }
     }

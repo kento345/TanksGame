@@ -51,7 +51,7 @@ public class StateManager : MonoBehaviour
 {
     public MoveState _moveState {  get; private set; } = MoveState.Idle;
     public AttackState _attackState { get; private set; } = AttackState.None;
-    public AttackMode _attackPower { get;private set; }   = AttackMode.Normal;
+    public AttackMode _attackMode { get;private set; }   = AttackMode.Normal;
     public State _state { get; private set; } = State.None;
 
     public BotState _botState { get; private set; } = BotState.None;
@@ -70,7 +70,7 @@ public class StateManager : MonoBehaviour
     }
     public void SetAttackMode(AttackMode power)
     {
-        _attackPower = power;
+        _attackMode = power;
     }
     public void SetState(State State)
     {
