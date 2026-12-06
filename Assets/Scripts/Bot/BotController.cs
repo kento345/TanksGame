@@ -2,6 +2,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static UnityEngine.GraphicsBuffer;
 
 public class BotController : MonoBehaviour
 {
@@ -20,7 +21,7 @@ public class BotController : MonoBehaviour
     private bool _hasMove = false;
 
     [Header("判定")]
-    [SerializeField] private LayerMask _playerLayer;
+    [SerializeField] private LayerMask _objectLayer;
     private float _direction = 5f; //Rayの距離
     Ray _ray = default; //Ray
     RaycastHit _hit = default; //RayHit情報
@@ -61,7 +62,7 @@ public class BotController : MonoBehaviour
          *   |-
          *   
          */
-        switch(_state._botState)
+        switch (_state._botState)
         {
             case BotState.None:
                 //移動停止
@@ -77,8 +78,14 @@ public class BotController : MonoBehaviour
             case BotState.Chase:
                 Chase(_nearPlayer.transform.position);
                 break;
-            case BotState.Attack:
-                Attack(_nearPlayer);
+            case BotState.Aime:
+                Aime(_nearPlayer);
+                break;
+            case BotState.NormalAttack:
+                Attack(_nearPlayer,AttackMode.Normal);
+                break;
+            case BotState.BounceAttack:
+                Attack(_nearPlayer, AttackMode.Bounce);
                 break;
             case BotState.Cooldown:
                 break;
@@ -91,14 +98,14 @@ public class BotController : MonoBehaviour
     /// Rayを作りPlayerの判定
     /// </summary>
     /// <returns></returns>
-    bool CheckPlayer(Vector3 target)
+    bool CheckObj(Vector3 target)
     {
         Vector3 origin = transform.position + new Vector3(0, 0.5f, 0) + 0.8f * transform.forward;
         Vector3 dir = new Vector3(target.x, target.y + 0.5f, target.z) - origin;
         _ray = new Ray(origin, dir);
         Debug.DrawRay(origin, dir, Color.red);
 
-        return Physics.Raycast(_ray, out _hit, dir.magnitude, _playerLayer);
+        return Physics.Raycast(_ray, out _hit, dir.magnitude, _objectLayer);
     }
 
     /// <summary>
@@ -171,13 +178,57 @@ public class BotController : MonoBehaviour
             if (Distance(targetPosition) <= 5f)
             {
                 OnMove(Vector2.zero);
-                _state.SetBotState(BotState.Attack);
+                _state.SetBotState(BotState.Aime);
                 return;
             }
         }
     }
 
-    void Attack(GameObject target)
+    void Aime(GameObject target)
+    {
+        _attack.Attack(AttackState.Aim, AttackMode.Normal);
+        Vector3 targetPos = PredictPosition(target);
+
+        Vector3 targetDir = Direction(targetPos);
+        if (targetPos.sqrMagnitude < 0.01f)
+        {
+            OnMove(Vector2.zero);
+        }
+        float angle = Vector3.SignedAngle(transform.forward,
+                                  targetDir,
+                                  Vector3.up);
+
+        if (Mathf.Abs(angle) > 5f)
+        {
+            //回転(-1->左, 1->右)
+            OnMove(new Vector2(Mathf.Sign(angle), 0f));
+        }
+        else
+        {
+            //正面
+            OnMove(Vector2.zero);
+            if (!CheckObj(targetPos))
+            {
+                _state.SetBotState(BotState.NormalAttack);
+                return;
+            }
+            else
+            {
+                targetPos = target.transform.position;
+                Vector3 dir = Direction(targetPos);
+                angle = Mathf.Atan2(dir.x, dir.z);
+                angle += 45f * Mathf.Deg2Rad;
+
+                float targetx = transform.position.x + dir.magnitude * Mathf.Sin(angle);
+
+                TargetRotate(new Vector3(targetx, targetPos.y, targetPos.z));
+                _state.SetBotState(BotState.BounceAttack);
+                return;
+            }
+        }
+    }
+
+    void Attack(GameObject target, AttackMode state)
     {
         float dist = Distance(target.transform.position);
         if(dist >= 5f)
@@ -189,33 +240,17 @@ public class BotController : MonoBehaviour
 
         Vector3 targetPos = PredictPosition(target);
 
-        if(CheckPlayer(targetPos))
+
+
+        if (TargetRotate(targetPos))
         {
-            if (TargetRotate(targetPos))
-            {
-                _attack.Attack(AttackState.Attack, AttackMode.Normal);
-            }
-            else
-            {
-                OnMove(Vector2.zero);
-                _state.SetBotState(BotState.Chase);
-                return;
-            }
+            _attack.Attack(AttackState.Attack, state);
         }
         else
         {
-            if (TargetRotate(targetPos))
-            {
-
-                _attack.Attack(AttackState.Attack, AttackMode.Bounce);
-            }
-            else
-            {
-                OnMove(Vector2.zero);
-                _state.SetBotState(BotState.Chase);
-                return;
-            }
-          
+            OnMove(Vector2.zero);
+            _state.SetBotState(BotState.Chase);
+            return;
         }
     }
 
@@ -242,15 +277,10 @@ public class BotController : MonoBehaviour
         return predictedPos;
     }
 
-
-    /// <summary>
-    /// 回転処理
-    /// </summary>
-    /// <param name="targetPos"></param>
     bool TargetRotate(Vector3 targetPos)
     {
         Vector3 targetDir = Direction(targetPos);
-        if(targetPos.sqrMagnitude < 0.01f)
+        if (targetPos.sqrMagnitude < 0.01f)
         {
             OnMove(Vector2.zero);
             return false;

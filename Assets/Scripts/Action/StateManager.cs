@@ -42,7 +42,9 @@ public enum BotState
     None,
     Search,
     Chase,
-    Attack,
+    Aime,
+    NormalAttack,
+    BounceAttack,
     Cooldown,
     Dead,
 }
