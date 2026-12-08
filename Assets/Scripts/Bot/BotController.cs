@@ -1,5 +1,6 @@
 ﻿using Mono.Cecil.Cil;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static UnityEngine.GraphicsBuffer;
@@ -22,6 +23,7 @@ public class BotController : MonoBehaviour
 
     [Header("判定")]
     [SerializeField] private LayerMask _objectLayer;
+    [SerializeField] private LayerMask _playerLayer;
     private float _direction = 5f; //Rayの距離
     Ray _ray = default; //Ray
     RaycastHit _hit = default; //RayHit情報
@@ -214,24 +216,16 @@ public class BotController : MonoBehaviour
             }
             else
             {
-                targetPos = target.transform.position;
-                Vector3 dir = Direction(targetPos);
-                angle = Mathf.Atan2(dir.x, dir.z);
-                angle += 45f * Mathf.Deg2Rad;
-
-                float targetx = transform.position.x + dir.magnitude * Mathf.Sin(angle);
-
-                TargetRotate(new Vector3(targetx, targetPos.y, targetPos.z));
                 _state.SetBotState(BotState.BounceAttack);
                 return;
             }
         }
     }
 
+
     void Attack(GameObject target, AttackMode state)
     {
-        float dist = Distance(target.transform.position);
-        if(dist >= 5f)
+        if (Distance(target.transform.position) >= 5f)
         {
             OnMove(Vector2.zero);
             _state.SetBotState(BotState.Chase);
@@ -240,19 +234,34 @@ public class BotController : MonoBehaviour
 
         Vector3 targetPos = PredictPosition(target);
 
-
-
-        if (TargetRotate(targetPos))
+        // 反射攻撃
+        if (state == AttackMode.Bounce)
         {
-            _attack.Attack(AttackState.Attack, state);
-        }
-        else
-        {
-            OnMove(Vector2.zero);
-            _state.SetBotState(BotState.Chase);
+            if (!FindBounceDirection(target, out Vector3 shotDir))
+            {
+                OnMove(Vector2.zero);
+                _state.SetBotState(BotState.Chase);
+                return;
+            }
+
+            Vector3 aimPos = transform.position + shotDir * 10f;
+
+            if (TargetRotate(aimPos))
+            {
+                Debug.Log("反射");
+                _attack.Attack(AttackState.Attack, AttackMode.Bounce);
+            }
+
             return;
         }
+
+        // 通常攻撃
+        if (TargetRotate(targetPos))
+        {
+            _attack.Attack(AttackState.Attack, AttackMode.Normal);
+        }
     }
+
 
     /// <summary>
     /// 相手の予測位置(予測位置 = 現在位置 + 速度 * 時間)
@@ -348,4 +357,85 @@ public class BotController : MonoBehaviour
         _move.enabled = x;
         _attack.enabled = x;
     }
+
+
+
+    /// <summary>
+    /// 反射後にターゲットへ当たる発射方向を検索
+    /// </summary>
+
+    bool FindBounceDirection(
+        GameObject target,
+        out Vector3 shotDirection)
+    {
+        shotDirection = Vector3.zero;
+
+        Vector3 origin = transform.position
+                       + Vector3.up * 0.5f
+                       + transform.forward * 0.8f;
+
+        // 最短距離を保存
+        float minDistance = Mathf.Infinity;
+
+        // 最適な方向
+        Vector3 bestDirection = Vector3.zero;
+
+        // 5度ずつ方向を調べる
+        for (int angle = 0; angle < 360; angle += 5)
+        {
+            Vector3 dir = Quaternion.Euler(0, angle, 0)
+                        * transform.forward;
+
+            // 1回目の衝突判定
+            if (!Physics.Raycast(
+                origin, dir, out RaycastHit firstHit,
+                30f, _objectLayer))
+            {
+                continue;
+            }
+
+            // ターゲットに直接当たった場合は除外
+            if (firstHit.collider.transform.root.gameObject == target)
+                continue;
+
+            // 反射方向
+            Vector3 reflectDir =
+                Vector3.Reflect(dir, firstHit.normal).normalized;
+
+            Vector3 reflectOrigin =
+                firstHit.point + reflectDir * 0.05f;
+
+            // 2回目の衝突判定
+            if (Physics.Raycast(
+                reflectOrigin, reflectDir,
+                out RaycastHit secondHit,
+                30f, _playerLayer))
+            {
+                if (secondHit.collider.transform.root.gameObject != target)
+                    continue;
+
+                // 反射前 + 反射後の距離
+                float totalDistance =
+                    firstHit.distance + secondHit.distance;
+
+                // 最短経路を保存
+                if (totalDistance < minDistance)
+                {
+                    minDistance = totalDistance;
+                    bestDirection = dir;
+                }
+            }
+        }
+
+        // 最適な経路が見つかった場合
+        if (minDistance < Mathf.Infinity)
+        {
+            shotDirection = bestDirection;
+            return true;
+        }
+
+        return false;
+    }
+
+
 }
