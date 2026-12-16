@@ -1,6 +1,7 @@
 ﻿using Mono.Cecil.Cil;
 using TMPro;
 using Unity.VisualScripting;
+using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static UnityEngine.GraphicsBuffer;
@@ -95,10 +96,10 @@ public class BotController : MonoBehaviour
     /// Rayを作りPlayerの判定
     /// </summary>
     /// <returns></returns>
-    bool CheckPlayer()
+    bool CheckPlayer(Vector3 target)
     {
         Vector3 origin = transform.position + Vector3.up * 0.1f + Vector3.forward * 0.8f;
-        Vector3 dir = transform.forward * 6 + Vector3.up * 0.1f;
+        Vector3 dir = (target - origin).normalized;
         _ray = new Ray(origin, dir);
         Debug.DrawRay(origin, dir, Color.red);
 
@@ -204,7 +205,7 @@ public class BotController : MonoBehaviour
         {
             //正面
             OnMove(Vector2.zero);
-            if (CheckPlayer())
+            if (CheckPlayer(target.transform.position))
             {
                 _state.SetBotState(BotState.NormalAttack);
                 return;
@@ -231,6 +232,7 @@ public class BotController : MonoBehaviour
         // 反射攻撃
         if (state == AttackMode.Bounce)
         {
+            A();
             return;
         }
 
@@ -278,7 +280,7 @@ public class BotController : MonoBehaviour
         Vector3 dist = targetPosition - transform.position;
         dist.y = 0f;
         return dist.magnitude;
-    }
+    } 
 
     /// <summary>
     /// ターゲット方向(正規化)
@@ -333,16 +335,22 @@ public class BotController : MonoBehaviour
 
     void A()
     {
-        Vector3 origin = transform.position + Vector3.up * 0.1f + Vector3.forward * 0.8f;
+        Vector3 origin = transform.position + Vector3.up * 0.1f + transform.forward * 0.8f;
         Vector3 direction = transform.forward;
+        Vector3 rayDire = direction;
 
         for (int i = -90; i < 90; i += 5)
         {
-            if (Physics.Raycast(origin, direction * i, out _hit, _groundLayer))
+            rayDire = Quaternion.Euler(0, i, 0) * direction;
+            if (Physics.Raycast(origin, rayDire, out _hit, 100f, _groundLayer))
             {
-                Vector3 refl = Vector3.Reflect(direction * i, _hit.normal);
-                if (Physics.Raycast(_hit.transform.position,refl , _playerLayer))
+                Debug.DrawRay(origin, rayDire * 100f, Color.red);
+                Debug.Log("正面にRayを飛ばす");
+                Vector3 refl = Vector3.Reflect(rayDire, _hit.normal);
+                Vector3 reflectOrigin = _hit.point + refl * 0.01f;
+                if (Physics.Raycast(reflectOrigin, refl ,100f, _playerLayer))
                 {
+                    Debug.DrawRay(reflectOrigin,refl * 100f, Color.red);
                     Debug.Log("Hit");
                 }
             }
