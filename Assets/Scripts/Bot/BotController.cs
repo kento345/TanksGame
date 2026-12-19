@@ -26,6 +26,9 @@ public class BotController : MonoBehaviour
     Ray _ray = default; //Ray
     RaycastHit _hit = default; //RayHit情報
 
+    int _bounceAngle = -90;
+
+
     //-----Component-----
 
 
@@ -232,7 +235,11 @@ public class BotController : MonoBehaviour
         // 反射攻撃
         if (state == AttackMode.Bounce)
         {
-            A();
+            Vector3 bouncePoint = A();
+            if(bouncePoint != Vector3.zero)
+            {
+                Debug.Log("目標地点"+ bouncePoint);
+            }
             return;
         }
 
@@ -332,28 +339,44 @@ public class BotController : MonoBehaviour
         return targetPos + targetRb.linearVelocity * time;  
     }
 
-
-    void A()
+    Vector3 A()
     {
-        Vector3 origin = transform.position + Vector3.up * 0.1f + transform.forward * 0.8f;
-        Vector3 direction = transform.forward;
-        Vector3 rayDire = direction;
+        Vector3 origin = transform.position
+                       + Vector3.up * 0.1f
+                       + transform.forward * 0.8f;
 
-        for (int i = -90; i < 90; i += 5)
+        Vector3 direction = transform.forward;
+
+        Vector3 rayDire = Quaternion.Euler(0, _bounceAngle, 0) * direction;
+
+        // 壁判定
+        if (Physics.Raycast(origin, rayDire, out _hit, 100f, _groundLayer))
         {
-            rayDire = Quaternion.Euler(0, i, 0) * direction;
-            if (Physics.Raycast(origin, rayDire, out _hit, 100f, _groundLayer))
+            Debug.DrawRay(origin, rayDire * _hit.distance, Color.red);
+
+            Vector3 refl = Vector3.Reflect(rayDire, _hit.normal);
+            Vector3 reflectOrigin = _hit.point + refl * 0.01f;
+
+            // Player判定
+            if (Physics.Raycast(reflectOrigin, refl, out RaycastHit playerHit, 100f, _playerLayer))
             {
-                Debug.DrawRay(origin, rayDire * 100f, Color.red);
-                Debug.Log("正面にRayを飛ばす");
-                Vector3 refl = Vector3.Reflect(rayDire, _hit.normal);
-                Vector3 reflectOrigin = _hit.point + refl * 0.01f;
-                if (Physics.Raycast(reflectOrigin, refl ,100f, _playerLayer))
-                {
-                    Debug.DrawRay(reflectOrigin,refl * 100f, Color.red);
-                    Debug.Log("Hit");
-                }
+                Debug.DrawRay(reflectOrigin, refl * playerHit.distance, Color.green);
+
+                Debug.Log("反射経路発見!");
+
+                _bounceAngle = -90;
+                return _hit.point;
             }
         }
+
+        // 次のフレームで5度変更
+        _bounceAngle += 5;
+
+        if (_bounceAngle >= 90)
+        {
+            _bounceAngle = -90;
+        }
+
+        return Vector3.zero;
     }
 }
